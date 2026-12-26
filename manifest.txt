@@ -1,8 +1,8 @@
 Manifest-Version: 1.0
 Plugin-Class: org.openstreetmap.josm.plugins.maprotate.MapRotatePlugin
 Plugin-Description: Rotate the whole map view and show a small compass
-Plugin-Version: 0.2.0
-Plugin-Mainversion: 19733
+Plugin-Version: 0.2.1
+Plugin-Mainversion: 18902
 Plugin-MinimumJavaVersion: 17
 Plugin-Canloadatruntime: true
 Author: Gleb

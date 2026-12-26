@@ -39,9 +39,7 @@ import org.openstreetmap.josm.gui.MapFrame;
 import org.openstreetmap.josm.gui.MapView;
 import org.openstreetmap.josm.gui.MapViewState;
 import org.openstreetmap.josm.gui.NavigatableComponent;
-import org.openstreetmap.josm.gui.autofilter.AutoFilterManager;
 import org.openstreetmap.josm.gui.layer.AbstractOsmDataLayer;
-import org.openstreetmap.josm.gui.layer.AbstractTileSourceLayer;
 import org.openstreetmap.josm.gui.layer.ImageryLayer;
 import org.openstreetmap.josm.gui.layer.Layer;
 import org.openstreetmap.josm.gui.layer.MapViewPaintable;
@@ -688,9 +686,7 @@ public final class MapRotateController {
             setState(normalState);
             mapView.setSize(width, height);
             for (Layer layer : mapView.getLayerManager().getVisibleLayersInZOrder()) {
-                if (layer instanceof AbstractTileSourceLayer) {
-                    ((AbstractTileSourceLayer<?>) layer).paintAttribution(g, mapView);
-                }
+                paintAttributionCompat(layer, g);
             }
         } catch (RuntimeException e) {
             Logging.debug("map-rotate: attribution painting skipped: " + e);
@@ -700,16 +696,45 @@ public final class MapRotateController {
         }
     }
 
+    /**
+     * Calls the tile layer's viewport-fixed attribution painter when the running JOSM
+     * version provides it (newer versions). Older versions simply skip this step.
+     */
+    private void paintAttributionCompat(Layer layer, Graphics2D g) {
+        try {
+            java.lang.reflect.Method method = layer.getClass().getMethod("paintAttribution", Graphics2D.class, MapView.class);
+            method.invoke(layer, g, mapView);
+        } catch (NoSuchMethodException e) {
+            // Not an imagery attribution layer or an older JOSM without this hook.
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Logging.debug("map-rotate: attribution painting skipped: " + e);
+        }
+    }
+
+    /**
+     * Draws the OSM filter OSD text when the running JOSM version supports it. Called
+     * reflectively because AutoFilterManager's API differs between JOSM versions.
+     */
     private void drawFilterOsd(Graphics2D g) {
         try {
+            Class<?> clazz = Class.forName("org.openstreetmap.josm.gui.autofilter.AutoFilterManager");
+            Object manager = clazz.getMethod("getInstance").invoke(null);
+            Object combined;
+            try {
+                combined = clazz.getMethod("getCurrentCombinedFilter").invoke(manager);
+            } catch (NoSuchMethodException e) {
+                return; // older JOSM without combined auto-filter
+            }
+            if (combined != null) {
+                clazz.getMethod("drawOSDText", Graphics2D.class).invoke(manager, g);
+                return;
+            }
             MapFrame map = org.openstreetmap.josm.gui.MainApplication.getMap();
-            if (AutoFilterManager.getInstance().getCurrentCombinedFilter() != null) {
-                AutoFilterManager.getInstance().drawOSDText(g);
-            } else if (map != null && map.filterDialog != null
+            if (map != null && map.filterDialog != null
                     && org.openstreetmap.josm.gui.MainApplication.isDisplayingMapView()) {
                 map.filterDialog.drawOSDText(g);
             }
-        } catch (RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException e) {
             Logging.debug("map-rotate: filter OSD painting skipped: " + e);
         }
     }

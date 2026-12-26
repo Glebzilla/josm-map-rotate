@@ -65,7 +65,8 @@
 
 ## Сборка
 
-Нужны JDK 17+ и `josm-latest.jar` (проверялось на JOSM 19733):
+Нужны JDK 17+ и `josm-latest.jar` (или jar нужной версии JOSM). Плагин собирается
+под JOSM 17+ и работает начиная с **JOSM 18902**; проверялось на JOSM 18902 и 19733:
 
 ```powershell
 .\build.ps1 -JosmJar "C:\path\to\josm-latest.jar"
