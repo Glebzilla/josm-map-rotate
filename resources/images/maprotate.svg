@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <circle cx="8" cy="8" r="7" fill="#ffffff" stroke="#4b5966" stroke-width="1.2"/>
+  <circle cx="8" cy="8" r="5.2" fill="none" stroke="#c9d1d8" stroke-width="0.6"/>
+  <polygon points="8,2.2 10.1,8 8,8" fill="#d6453d" stroke="#a8322c" stroke-width="0.4"/>
+  <polygon points="8,13.8 5.9,8 8,8" fill="#596a79" stroke="#3f4d5a" stroke-width="0.4"/>
+  <polygon points="10.1,8 8,8 5.9,8" fill="#d6453d"/>
+  <polygon points="5.9,8 8,8 10.1,8" fill="#596a79"/>
+  <circle cx="8" cy="8" r="1.1" fill="#ffffff" stroke="#36434f" stroke-width="0.6"/>
+  <g fill="#2f3b45" font-family="sans-serif" font-size="3.2" font-weight="bold" text-anchor="middle">
+    <text x="8" y="5.0" fill="#d6453d">С</text>
+    <text x="13.1" y="9.1">В</text>
+    <text x="8" y="13.2">Ю</text>
+    <text x="2.9" y="9.1">З</text>
+  </g>
+</svg>
